@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sketchcheck"
+version = "1.0.0"
+description = "Is this download sketchy? Offline static safety checker for EXEs, installers, ZIPs, and scripts."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+sketchcheck = "sketchcheck.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sketchcheck*"]
+
+[tool.setuptools.package-data]
+sketchcheck = ["web/*"]

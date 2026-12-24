@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SketchCheck — Is This Download Sketchy?</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="shield">🛡</div>
+      <div>
+        <h1>SketchCheck</h1>
+        <p class="subtitle">Is this download sketchy? 100% offline static triage — never executes your file.</p>
+      </div>
+    </div>
+    <span class="privacy-pill">Offline-first · Zero uploads</span>
+  </header>
+
+  <main class="container">
+    <!-- Drop Zone -->
+    <section id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop a file to inspect">
+      <div class="drop-icon">⬇</div>
+      <div class="drop-title">Drop any download here to check it safely</div>
+      <div class="drop-sub">EXEs, installers, ZIPs, mods, Office docs, PowerShell/Batch/Python scripts (up to 64 MB)</div>
+      <label class="btn btn-primary file-btn">
+        Choose File
+        <input id="fileInput" type="file" hidden />
+      </label>
+      <div class="vt-opt">
+        <label><input id="vtToggle" type="checkbox" /> Also check SHA-256 hash on VirusTotal (opt-in, never uploads file)</label>
+        <input id="vtKey" type="password" placeholder="Optional VT API key" class="hidden" />
+      </div>
+    </section>
+
+    <div id="loadingBar" class="card loading hidden">Analyzing file statically (without running it)…</div>
+    <div id="errorBox" class="card error-box hidden"></div>
+
+    <!-- Verdict Card -->
+    <section id="resultSection" class="hidden">
+      <div id="verdictCard" class="card verdict-card">
+        <div class="gauge-wrap">
+          <div id="scoreRing" class="score-ring">
+            <span id="scoreNum">0</span>
+            <small>/ 100</small>
+          </div>
+        </div>
+        <div class="verdict-body">
+          <div id="verdictPill" class="verdict-pill">LOOKS CLEAN</div>
+          <h2 id="fileName" class="file-title">—</h2>
+          <p id="verdictSummary" class="summary">—</p>
+          <div class="meta-strip">
+            <span>Type: <strong id="fileMagic">—</strong></span>
+            <span>Size: <strong id="fileSize">—</strong></span>
+            <span>Signature: <strong id="sigStatus">—</strong></span>
+          </div>
+          <div class="hash-row">
+            <code>SHA-256: <span id="fileSha256">—</span></code>
+            <button id="copyReport" class="btn btn-ghost" type="button">Copy JSON Report</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <!-- Plain-English Reasons -->
+        <div class="card">
+          <h3>Why SketchCheck Gave This Score</h3>
+          <div id="reasonsList" class="reasons-list"></div>
+        </div>
+
+        <!-- Technical Breakdown -->
+        <div class="card">
+          <h3>Technical Evidence</h3>
+          <div id="techDetails" class="tech-details"></div>
+          <div id="entropyWrap" class="hidden">
+            <h4>PE Section Entropy (higher = more packed/encrypted)</h4>
+            <div id="entropyBars" class="entropy-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        SketchCheck performs static read-only inspection only. It never executes the file, and a green card is not a 100% malware-free guarantee — always keep Windows Defender / antivirus enabled.
+      </p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
