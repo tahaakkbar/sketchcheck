@@ -5,6 +5,8 @@ An offline, zero-dependency safety checker that gives you a plain-English **Gree
 
 ![SketchCheck Demo](docs/demo.gif)
 
+**[Download for Windows (`sketchcheck.exe`) — No Python Required](https://github.com/tahaakkbar/sketchcheck/releases/latest)**
+
 ## Features
 - **100% Offline & Read-Only** — Never executes inspected files and never uploads files anywhere.
 - **Magic-Byte & Deception Checks** — Spots double extensions (`invoice.pdf.exe`), Unicode RLO filename spoofing, space-padding tricks, and disguised executables (`vacation.jpg` that is actually an `MZ` binary).

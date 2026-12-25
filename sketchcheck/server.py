@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import sys
 import tempfile
 import webbrowser
 from http import HTTPStatus
@@ -15,7 +16,17 @@ from urllib.parse import unquote, urlparse
 from . import __version__
 from .analyzer import analyze_file
 
-WEB_DIR = Path(__file__).resolve().parent / "web"
+
+def _resolve_web_dir() -> Path:
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        bundled = Path(meipass) / "sketchcheck" / "web"
+        if bundled.is_dir():
+            return bundled
+    return Path(__file__).resolve().parent / "web"
+
+
+WEB_DIR = _resolve_web_dir()
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 
 

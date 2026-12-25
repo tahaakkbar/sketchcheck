@@ -1,0 +1,77 @@
+name: Build & Release Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create/update (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build standalone sketchcheck.exe
+        run: |
+          pyinstaller --onefile --name sketchcheck --add-data "sketchcheck/web;sketchcheck/web" run_sketchcheck.py
+
+      - name: Smoke-test built executable
+        shell: pwsh
+        run: |
+          .\dist\sketchcheck.exe --version
+          .\dist\sketchcheck.exe scan README.md --no-sig --no-color
+          if ($LASTEXITCODE -ne 0) { throw "Clean README scan returned unexpected exit code $LASTEXITCODE" }
+          $jsonOut = .\dist\sketchcheck.exe scan README.md --no-sig --json | ConvertFrom-Json
+          if ($jsonOut.verdict -ne "LOOKS CLEAN") { throw "Unexpected verdict: $($jsonOut.verdict)" }
+          $hash = (Get-FileHash .\dist\sketchcheck.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  sketchcheck.exe" | Set-Content -Path .\dist\sketchcheck.exe.sha256 -NoNewline -Encoding ASCII
+          Write-Host "Built sketchcheck.exe SHA-256: $hash"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketchcheck-windows-exe
+          path: |
+            dist/sketchcheck.exe
+            dist/sketchcheck.exe.sha256
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $notes = @'
+          Standalone Windows build — no Python install required!
+
+          - **Double-click `sketchcheck.exe`** to launch the drag-and-drop dashboard in your browser.
+          - Or run `sketchcheck.exe scan "C:\path\to\file.exe"` from PowerShell / Command Prompt.
+          - Verify integrity with `sketchcheck.exe.sha256` (`Get-FileHash sketchcheck.exe -Algorithm SHA256`).
+          '@
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag .\dist\sketchcheck.exe .\dist\sketchcheck.exe.sha256 --clobber
+          } else {
+            gh release create $tag .\dist\sketchcheck.exe .\dist\sketchcheck.exe.sha256 `
+              --title "SketchCheck $tag" `
+              --notes $notes `
+              --latest
+          }
